@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Customer Messages — Pivatt v2 local preview</title>
+<style>
+/* inlined from sms.css + phone-frame */
+body{font-family:Inter,system-ui, -apple-system, sans-serif;margin:0;background:#fafafa;color:#111}
+.pivatt-sms-workspace{width:100%;padding:24px}
+.pivatt-sms-workspace__layout{width:fit-content;max-width:100%;display:flex;flex-direction:column;min-height:0;border:1px solid #e5e5ea;border-radius:18px;overflow:hidden;background:#fcfcfd;margin:0 auto}
+.pivatt-sms-workspace__body{display:flex;flex-direction:column;min-height:0}
+@media(min-width:1280px){.pivatt-sms-workspace__body{flex-direction:row;min-height:640px}}
+.pivatt-sms-workspace__phone-pane{flex:0 1 auto;display:flex;justify-content:center;padding:32px 16px;background:#f2f2f7}
+.pivatt-sms-workspace__phone-wrap{position:relative;width:100%;max-width:320px}
+.phone{width:300px;background:#fff;border:1px solid #d1d1d6;border-radius:36px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12);margin:0 auto}
+.phone-head{height:28px;background:#111;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+.phone-screen{padding:12px;background:#f6f6f8;min-height:480px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:84%;padding:10px 12px;border-radius:16px;font-size:13px;line-height:1.35}
+.bubble.biz{background:#0a84ff;color:#fff;align-self:flex-end;border-bottom-right-radius:4px;cursor:pointer}
+.bubble.customer{background:#e9e9eb;color:#111;align-self:flex-start;border-bottom-left-radius:4px;cursor:pointer}
+.bubble.active{outline:2px solid #0a84ff}
+.typing{font-size:11px;color:#777;font-style:italic;padding-left:8px}
+.pivatt-sms-workspace__tooltip{position:absolute;z-index:2;left:50%;top:calc(100% + 16px);width:min(300px,calc(100vw - 48px));transform:translateX(-50%);display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid #e5e5ea;border-radius:16px;background:#fff;box-shadow:0 12px 32px -8px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.03)}
+.pivatt-sms-workspace__tooltip-arrow{display:none}
+@media(min-width:1024px){.pivatt-sms-workspace__tooltip{left:calc(100% + 24px);top:58%;width:280px;transform:translateY(-50%)}}
+.pivatt-sms-workspace__tooltip-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9999px;background:#ececee;font-size:14px;flex-shrink:0}
+.pivatt-sms-workspace__tooltip-title{margin:0;font-size:13px;font-weight:600;color:#111}
+.pivatt-sms-workspace__tooltip-body{margin:4px 0 0;font-size:11px;line-height:1.35;color:rgba(0,0,0,.6)}
+.pivatt-sms-workspace__tooltip-dismiss{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:9999px;background:#ececee;font-size:10px;color:#111;cursor:pointer;flex-shrink:0}
+.pivatt-sms-workspace__show-tip{display:flex;align-items:center;gap:6px;margin:16px auto 0;padding:6px 12px;border-radius:9999px;border:1px solid #e5e5ea;background:#fff;font-family:ui-monospace,monospace;font-size:11px;color:rgba(0,0,0,.4);cursor:pointer}
+.pivatt-sms-workspace__show-tip span{width:6px;height:6px;border-radius:9999px;background:#0a84ff}
+.pivatt-sms-editor{width:100%;padding:24px;border-top:1px solid #e5e5ea;background:#fff}
+@media(min-width:1280px){.pivatt-sms-editor{width:400px;flex-shrink:0;border-top:0;border-left:1px solid #e5e5ea}}
+.pivatt-sms-editor__touchpoints{display:flex;gap:8px;margin-bottom:20px}
+.pivatt-sms-editor__touchpoint{min-height:32px;padding:0 16px;border-radius:9999px;border:1px solid #e5e5ea;background:#fff;font-size:12px;font-weight:500;color:rgba(0,0,0,.6);cursor:pointer}
+.pivatt-sms-editor__touchpoint.is-active{border-color:#000;background:#000;color:#fff}
+.pivatt-sms-editor__path-pills{display:flex;flex-wrap:wrap;gap:6px;width:fit-content;margin-bottom:24px;padding:6px;border-radius:9999px;border:1px solid #e5e5ea;background:#f2f2f7}
+.pivatt-sms-editor__path-pill{min-height:30px;padding:0 14px;border:0;border-radius:9999px;background:transparent;font-size:12px;font-weight:600;color:#5a667e;cursor:pointer}
+.pivatt-sms-editor__path-pill.is-active{background:#0a84ff;color:#fff}
+.pivatt-sms-editor__textarea{box-sizing:border-box;width:100%;min-height:132px;padding:14px 16px;border-radius:14px;border:1px solid #d7dde8;background:#fff;font-size:14px;line-height:1.5;color:#11121a;resize:vertical}
+.pivatt-sms-editor__field-meta{display:flex;justify-content:space-between;margin-top:8px;font-family:ui-monospace,monospace;font-size:10px;color:rgba(0,0,0,.4)}
+.badge{font-family:ui-monospace,monospace;font-size:10px;color:#0f9d58}
+</style>
+</head>
+<body>
+<div style="padding:12px 24px;font-family:ui-monospace,monospace;font-size:12px;color:#666">Local preview — Customer Messages (aries03 diff: appNav.sms → Customer Messages). Data from sms-data.ts</div>
+<div class="pivatt-sms-workspace">
+<div class="pivatt-sms-workspace__layout">
+<div class="pivatt-sms-workspace__body">
+<section class="pivatt-sms-workspace__phone-pane">
+<div class="pivatt-sms-workspace__phone-wrap">
+<div class="phone"><div class="phone-head">Riverside Dental • 2:00 PM</div>
+<div class="phone-screen" id="screen"></div></div>
+<div class="pivatt-sms-workspace__tooltip" id="tooltip">
+<div class="pivatt-sms-workspace__tooltip-icon">☝️</div>
+<div><p class="pivatt-sms-workspace__tooltip-title">Tap a bubble in the phone to edit it</p><p class="pivatt-sms-workspace__tooltip-body">Live preview updates as you type. No real message is sent.</p></div>
+<button class="pivatt-sms-workspace__tooltip-dismiss" onclick="document.getElementById('tooltip').style.display='none';document.getElementById('showTip').style.display='flex'">✕</button>
+</div>
+<button class="pivatt-sms-workspace__show-tip" id="showTip" style="display:none" onclick="document.getElementById('tooltip').style.display='flex';this.style.display='none'"><span></span>Show tip</button>
+</div>
+</section>
+<div class="pivatt-sms-editor">
+<div class="pivatt-sms-editor__touchpoints">
+<button class="pivatt-sms-editor__touchpoint is-active" id="tp-reminder" onclick="setTP('reminder')">Reminder</button>
+<button class="pivatt-sms-editor__touchpoint" id="tp-confirmation" onclick="setTP('confirmation')">Confirmation</button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-family:ui-monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(0,0,0,.4)">Edit template</span><span class="badge">LIVE</span></div>
+<div class="pivatt-sms-editor__path-pills" id="pills"></div>
+<textarea class="pivatt-sms-editor__textarea" id="editor"></textarea>
+<div class="pivatt-sms-editor__field-meta"><span id="chars"></span><span id="seg"></span></div>
+<div style="margin-top:24px;display:grid;gap:8px">
+<label style="font-size:12px">FirstName <input id="fn" value="Dave" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #e5e5ea"/></label>
+<label style="font-size:12px">Business <input id="biz" value="Riverside Dental" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #e5e5ea"/></label>
+<label style="font-size:12px">AppointmentTime <input id="at" value="Tomorrow at 2:00 PM" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #e5e5ea"/></label>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+const DEFAULTS={
+reminder:{
+ reminder:"Hi {FirstName}, this is {Business}. Confirming your appointment {AppointmentTime} with {Staff} at {Location}. Reply YES to confirm, NO to reschedule.",
+ yes:"Perfect, {FirstName}! You’re confirmed for {AppointmentTime} with {Staff}. See you at {Location}.",
+ no:"No problem, {FirstName}. Let’s find another time. You can call {Phone} or reply with a time that works for you.",
+ stop:"You’ve been unsubscribed, {FirstName}. You won’t receive further reminders from {Business}. Reply START to re-subscribe anytime."
+},
+confirmation:{
+ reminder:"Hi {FirstName}, this is {Business}. You’re booked for {AppointmentTime} with {Staff} at {Location}. Reply YES to keep it, NO if you need to change.",
+ yes:"Locked in, {FirstName}! We have you for {AppointmentTime} with {Staff} at {Location}. See you soon.",
+ no:"Understood, {FirstName}. We’ll hold your slot — call {Phone} or reply with a time that works better.",
+ stop:"You’ve been unsubscribed, {FirstName}. You won’t receive further messages from {Business}. Reply START to re-subscribe anytime."
+}};
+let tp='reminder', slot='reminder', data=JSON.parse(JSON.stringify(DEFAULTS));
+let ctx={firstName:'Dave',business:'Riverside Dental',appointmentTime:'Tomorrow at 2:00 PM',staff:'Dave',phone:'(555) 482-1922',location:'122 Linden Ave'};
+let previewReply=null, showTyping=false;
+function render(t){
+return t.replaceAll('{FirstName}',ctx.firstName).replaceAll('{Business}',ctx.business).replaceAll('{AppointmentTime}',ctx.appointmentTime).replaceAll('{Staff}',ctx.staff).replaceAll('{Phone}',ctx.phone).replaceAll('{Location}',ctx.location);
+}
+function updatePhone(){
+const scr=document.getElementById('screen'); scr.innerHTML='';
+const order=['reminder','yes','no','stop'];
+order.forEach(s=>{
+const txt=render(data[tp][s]);
+const div=document.createElement('div');
+div.className='bubble '+(s==='reminder'?'biz':'customer')+(s===slot?' active':'');
+div.textContent=(s==='reminder'?'': s.toUpperCase()+': ')+txt.slice(0,120)+(txt.length>120?'…':'');
+div.onclick=()=>{selectSlot(s)};
+scr.appendChild(div);
+});
+if(showTyping){const ty=document.createElement('div');ty.className='typing';ty.textContent='Typing…';scr.appendChild(ty);}
+if(previewReply){const d=document.createElement('div');d.className='bubble biz';d.textContent='(business reply preview: '+previewReply+')';scr.appendChild(d);}
+}
+function pills(){
+const cont=document.getElementById('pills');cont.innerHTML='';
+['reminder','yes','no','stop'].forEach(s=>{const b=document.createElement('button');b.className='pivatt-sms-editor__path-pill'+(s===slot?' is-active':'');b.textContent=s; b.onclick=()=>selectSlot(s);cont.appendChild(b);});
+}
+function selectSlot(s){
+slot=s; document.getElementById('editor').value=data[tp][s];
+updateEditorMeta();
+pills(); updatePhone();
+if(s!=='reminder'){ showTyping=true; previewReply=s; setTimeout(()=>{showTyping=false; updatePhone()},900); } else {showTyping=false; previewReply=null;}
+}
+function setTP(t){
+tp=t; document.getElementById('tp-reminder').classList.toggle('is-active',t==='reminder');document.getElementById('tp-confirmation').classList.toggle('is-active',t==='confirmation'); selectSlot('reminder');
+}
+function updateEditorMeta(){const txt=document.getElementById('editor').value; const c=txt.length; document.getElementById('chars').textContent=c+' chars'; document.getElementById('seg').textContent=Math.max(1,Math.ceil(c/160))+' seg';}
+document.getElementById('editor').addEventListener('input',e=>{data[tp][slot]=e.target.value; updateEditorMeta(); updatePhone();});
+document.getElementById('fn').addEventListener('input',e=>{ctx.firstName=e.target.value; updatePhone()});
+document.getElementById('biz').addEventListener('input',e=>{ctx.business=e.target.value; updatePhone()});
+document.getElementById('at').addEventListener('input',e=>{ctx.appointmentTime=e.target.value; updatePhone()});
+setTP('reminder');
+</script>
+</body>
+</html>
